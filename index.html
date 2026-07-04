@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiniela Mundial 2026 - MERCA FACIL</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; text-align: center; background: #f0f4f8; margin: 0; padding: 20px; background-image: url('fondo8vos.jpg'); background-size: cover; background-position: center; background-attachment: fixed; }
+        .container { max-width: 600px; margin: 0 auto; background: rgba(255, 255, 255, 0.96); border-radius: 16px; box-shadow: 0px 8px 30px rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.4); overflow: hidden; }
+        .header-imagen img { width: 100%; height: auto; display: block; }
+        .tabla-contenedor { padding: 15px 15px 25px 15px; }
+        table { margin: 10px auto; border-collapse: collapse; width: 100%; border-radius: 8px; overflow: hidden; }
+        th, td { padding: 12px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+        th { background-color: #1a5c1a; color: white; text-align: center; font-weight: bold; text-transform: uppercase; font-size: 13px; }
+        td.center { text-align: center; }
+        tr.participante-fila { transition: background-color 0.2s; cursor: pointer; }
+        tr.participante-fila:hover { background-color: rgba(26, 92, 26, 0.1); }
+        
+        /* Estilos Medallas */
+        .pos-1 { color: #D4AF37; font-weight: 800; font-size: 25px; } /* Dorado */
+        .pos-2 { color: #C0C0C0; font-weight: 800; font-size: 20px; } /* Plateado */
+        .pos-3 { color: #CD7F32; font-weight: 800; font-size: 15px; } /* Bronce */
+        .pos-default { font-weight: bold; color: #140352; font-size: 14px; }
+
+        .puntos { font-weight: bold; color: #333; font-size: 16px; }
+        .fila-desplegable { display: none; background-color: #f8fafc; }
+        .contenedor-detalles { padding: 10px; text-align: left; border-left: 1px solid #1a5c1a; }
+        .titulo-detalles { font-weight: bold; color: #1a5c1a; margin-bottom: 10px; font-size: 14px; text-transform: uppercase; border-bottom: 1px solid #ddd; padding-bottom: 5px; }
+        .grid-partidos { display: grid; grid-template-columns: 1fr; gap: 8px; }
+        #contenedor-proximos {
+    display: flex;
+    flex-direction: column; /* Esto pone un partido debajo del otro */
+    align-items: center;    /* Esto los centra horizontalmente */
+    width: 100%;            /* Ocupa todo el ancho disponible */
+}
+.item-partido {
+    width: 90%;
+    max-width: 400px;
+    background: white;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.pronostico-valor { 
+    font-weight: bold; 
+    color: #1e293b; 
+    background: #e2e8f0; 
+    padding: 2px 8px; 
+    border-radius: 4px; 
+}
+</style>
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-imagen"><img src="8VOS.jpg" alt="Quiniela"></div>
+<div class="calendario-section" style="padding: 15px; background: #fff; margin: -10px -10px -40px -10px; border-radius: 10px; border: 1px solid #ddd;">
+    <h3 style="color: #1a5c1a; text-align: center; font-size: 18px; margin: 5px 5px 5px 5px;">📅 PROXIMOS PARTIDOS 📅</h3>
+    
+    <div id="contenedor-proximos">  
+ 
+    </div>
+    </ul>
+</div>
+        <div class="tabla-contenedor">
+            <table id="tabla-resultados">
+                <thead><tr><th>N°</th><th>PARTICIPANTE</th><th>PUNTOS</th></tr></thead>
+                <tbody id="tabla-cuerpo"></tbody>
+            </table>
+        </div>
+         <h3 style="color: #1a5c1a; text-align: center; margin: -15px 10px 18px 10px;">Toca para ver las predicciones</h3>
+    </div>
+
+    <script>
+        const URL_SHEET = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRMcdRweDgcDGSQGbT6YzIKXBpNBRyZe6n1d7GgRqNHhCz6AcOP5fxpuzVNDqFWHA/pub?gid=741573407&single=true&output=csv";
+        const URL_PARTIDOS = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRMcdRweDgcDGSQGbT6YzIKXBpNBRyZe6n1d7GgRqNHhCz6AcOP5fxpuzVNDqFWHA/pub?gid=1250445024&single=true&output=csv";
+
+        const DATA_FIJA = { /* (Tus datos se mantienen igual aquí) */
+            "Jarimar Labrador": [{juego:"Sudáfrica vs Canadá", resultado:"0-2"}, {juego:"España vs Austria", resultado:"3-1"}, {juego:"Alemania vs Paraguay", resultado:"3-1"}, {juego:"Brasil vs Japón", resultado:"4-1"}, {juego:"Países Bajos vs Marruecos", resultado:"1-1"}, {juego:"México vs Ecuador", resultado:"2-1"}, {juego:"Portugal vs Croacia", resultado:"3-0"}, {juego:"Australia vs Egipto", resultado:"1-1"}, {juego:"Inglaterra vs RD Congo", resultado:"2-0"}, {juego:"Bélgica vs Senegal", resultado:"1-1"}, {juego:"EEUU vs Bosnia", resultado:"3-0"}, {juego:"Francia vs Suecia", resultado:"4-1"}, {juego:"Suiza vs Argelia", resultado:"2-0"}, {juego:"Argentina vs Cabo Verde", resultado:"4-0"}, {juego:"C. Marfil vs Noruega", resultado:"0-3"}, {juego:"Colombia vs Ghana", resultado:"3-0"}],
+            "Percy Mora": [{juego:"Sudáfrica vs Canadá", resultado:"1-3"}, {juego:"España vs Austria", resultado:"4-1"}, {juego:"Alemania vs Paraguay", resultado:"5-0"}, {juego:"Brasil vs Japón", resultado:"3-1"}, {juego:"Países Bajos vs Marruecos", resultado:"1-1"}, {juego:"México vs Ecuador", resultado:"2-2"}, {juego:"Portugal vs Croacia", resultado:"1-1"}, {juego:"Australia vs Egipto", resultado:"1-2"}, {juego:"Inglaterra vs RD Congo", resultado:"7-1"}, {juego:"Bélgica vs Senegal", resultado:"2-2"}, {juego:"EEUU vs Bosnia", resultado:"3-1"}, {juego:"Francia vs Suecia", resultado:"3-1"}, {juego:"Suiza vs Argelia", resultado:"2-1"}, {juego:"Argentina vs Cabo Verde", resultado:"3-0"}, {juego:"C. Marfil vs Noruega", resultado:"2-3"}, {juego:"Colombia vs Ghana", resultado:"1-1"}],
+            "Marianyerlin": [{juego:"Sudáfrica vs Canadá", resultado:"0-1"}, {juego:"España vs Austria", resultado:"3-0"}, {juego:"Alemania vs Paraguay", resultado:"2-1"}, {juego:"Brasil vs Japón", resultado:"1-0"}, {juego:"Países Bajos vs Marruecos", resultado:"2-1"}, {juego:"México vs Ecuador", resultado:"0-1"}, {juego:"Portugal vs Croacia", resultado:"1-0"}, {juego:"Australia vs Egipto", resultado:"0-1"}, {juego:"Inglaterra vs RD Congo", resultado:"2-0"}, {juego:"Bélgica vs Senegal", resultado:"1-2"}, {juego:"EEUU vs Bosnia", resultado:"2-1"}, {juego:"Francia vs Suecia", resultado:"3-0"}, {juego:"Suiza vs Argelia", resultado:"1-0"}, {juego:"Argentina vs Cabo Verde", resultado:"3-0"}, {juego:"C. Marfil vs Noruega", resultado:"1-2"}, {juego:"Colombia vs Ghana", resultado:"2-1"}],
+            "Mileisi Casanova": [{juego:"Sudáfrica vs Canadá", resultado:"1-2"}, {juego:"España vs Austria", resultado:"2-0"}, {juego:"Alemania vs Paraguay", resultado:"3-0"}, {juego:"Brasil vs Japón", resultado:"2-1"}, {juego:"Países Bajos vs Marruecos", resultado:"2-1"}, {juego:"México vs Ecuador", resultado:"2-1"}, {juego:"Portugal vs Croacia", resultado:"2-1"}, {juego:"Australia vs Egipto", resultado:"1-1"}, {juego:"Inglaterra vs RD Congo", resultado:"3-0"}, {juego:"Bélgica vs Senegal", resultado:"2-1"}, {juego:"EEUU vs Bosnia", resultado:"2-0"}, {juego:"Francia vs Suecia", resultado:"3-1"}, {juego:"Suiza vs Argelia", resultado:"2-0"}, {juego:"Argentina vs Cabo Verde", resultado:"3-0"}, {juego:"C. Marfil vs Noruega", resultado:"1-2"}, {juego:"Colombia vs Ghana", resultado:"2-1"}],
+            "Dayalith Angarita": [{juego:"Sudáfrica vs Canadá", resultado:"0-2"}, {juego:"España vs Austria", resultado:"2-1"}, {juego:"Alemania vs Paraguay", resultado:"2-1"}, {juego:"Brasil vs Japón", resultado:"2-1"}, {juego:"Países Bajos vs Marruecos", resultado:"2-1"}, {juego:"México vs Ecuador", resultado:"2-1"}, {juego:"Portugal vs Croacia", resultado:"2-1"}, {juego:"Australia vs Egipto", resultado:"2-0"}, {juego:"Inglaterra vs RD Congo", resultado:"2-1"}, {juego:"Bélgica vs Senegal", resultado:"2-1"}, {juego:"EEUU vs Bosnia", resultado:"2-1"}, {juego:"Francia vs Suecia", resultado:"3-1"}, {juego:"Suiza vs Argelia", resultado:"2-1"}, {juego:"Argentina vs Cabo Verde", resultado:"3-0"}, {juego:"C. Marfil vs Noruega", resultado:"1-3"}, {juego:"Colombia vs Ghana", resultado:"2-1"}],
+            "Sulvey Velazco": [{juego:"Sudáfrica vs Canadá", resultado:"1-2"}, {juego:"España vs Austria", resultado:"4-1"}, {juego:"Alemania vs Paraguay", resultado:"3-2"}, {juego:"Brasil vs Japón", resultado:"2-1"}, {juego:"Países Bajos vs Marruecos", resultado:"2-0"}, {juego:"México vs Ecuador", resultado:"0-1"}, {juego:"Portugal vs Croacia", resultado:"1-0"}, {juego:"Australia vs Egipto", resultado:"2-1"}, {juego:"Inglaterra vs RD Congo", resultado:"4-0"}, {juego:"Bélgica vs Senegal", resultado:"1-2"}, {juego:"EEUU vs Bosnia", resultado:"4-1"}, {juego:"Francia vs Suecia", resultado:"5-0"}, {juego:"Suiza vs Argelia", resultado:"2-1"}, {juego:"Argentina vs Cabo Verde", resultado:"4-0"}, {juego:"C. Marfil vs Noruega", resultado:"1-4"}, {juego:"Colombia vs Ghana", resultado:"4-2"}],
+            "Odalis Sandoval": [{juego:"Sudáfrica vs Canadá", resultado:"0-1"}, {juego:"España vs Austria", resultado:"3-1"}, {juego:"Alemania vs Paraguay", resultado:"3-1"}, {juego:"Brasil vs Japón", resultado:"2-1"}, {juego:"Países Bajos vs Marruecos", resultado:"1-1"}, {juego:"México vs Ecuador", resultado:"0-1"}, {juego:"Portugal vs Croacia", resultado:"1-1"}, {juego:"Australia vs Egipto", resultado:"0-0"}, {juego:"Inglaterra vs RD Congo", resultado:"3-0"}, {juego:"Bélgica vs Senegal", resultado:"1-1"}, {juego:"EEUU vs Bosnia", resultado:"2-1"}, {juego:"Francia vs Suecia", resultado:"3-0"}, {juego:"Suiza vs Argelia", resultado:"1-0"}, {juego:"Argentina vs Cabo Verde", resultado:"3-1"}, {juego:"C. Marfil vs Noruega", resultado:"1-2"}, {juego:"Colombia vs Ghana", resultado:"2-0"}],
+            "Irma": [{juego:"Sudáfrica vs Canadá", resultado:"1-2"}, {juego:"España vs Austria", resultado:"1-0"}, {juego:"Alemania vs Paraguay", resultado:"1-1"}, {juego:"Brasil vs Japón", resultado:"3-1"}, {juego:"Países Bajos vs Marruecos", resultado:"2-1"}, {juego:"México vs Ecuador", resultado:"2-1"}, {juego:"Portugal vs Croacia", resultado:"1-1"}, {juego:"Australia vs Egipto", resultado:"0-1"}, {juego:"Inglaterra vs RD Congo", resultado:"1-2"}, {juego:"Bélgica vs Senegal", resultado:"1-1"}, {juego:"EEUU vs Bosnia", resultado:"2-1"}, {juego:"Francia vs Suecia", resultado:"3-1"}, {juego:"Suiza vs Argelia", resultado:"1-0"}, {juego:"Argentina vs Cabo Verde", resultado:"2-0"}, {juego:"C. Marfil vs Noruega", resultado:"1-1"}, {juego:"Colombia vs Ghana", resultado:"3-1"}],
+            "Jackson Correa": [{juego:"Sudáfrica vs Canadá", resultado:"0-2"}, {juego:"España vs Austria", resultado:"3-1"}, {juego:"Alemania vs Paraguay", resultado:"3-0"}, {juego:"Brasil vs Japón", resultado:"2-1"}, {juego:"Países Bajos vs Marruecos", resultado:"1-1"}, {juego:"México vs Ecuador", resultado:"1-0"}, {juego:"Portugal vs Croacia", resultado:"1-0"}, {juego:"Australia vs Egipto", resultado:"1-0"}, {juego:"Inglaterra vs RD Congo", resultado:"1-1"}, {juego:"Bélgica vs Senegal", resultado:"2-1"}, {juego:"EEUU vs Bosnia", resultado:"2-0"}, {juego:"Francia vs Suecia", resultado:"3-0"}, {juego:"Suiza vs Argelia", resultado:"1-0"}, {juego:"Argentina vs Cabo Verde", resultado:"3-1"}, {juego:"C. Marfil vs Noruega", resultado:"1-2"}, {juego:"Colombia vs Ghana", resultado:"2-0"}],
+            "Odalis (Hermano)": [{juego:"Sudáfrica vs Canadá", resultado:"1-2"}, {juego:"España vs Austria", resultado:"3-1"}, {juego:"Alemania vs Paraguay", resultado:"4-1"}, {juego:"Brasil vs Japón", resultado:"3-1"}, {juego:"Países Bajos vs Marruecos", resultado:"2-2"}, {juego:"México vs Ecuador", resultado:"1-1"}, {juego:"Portugal vs Croacia", resultado:"1-0"}, {juego:"Australia vs Egipto", resultado:"2-1"}, {juego:"Inglaterra vs RD Congo", resultado:"3-0"}, {juego:"Bélgica vs Senegal", resultado:"1-1"}, {juego:"EEUU vs Bosnia", resultado:"2-0"}, {juego:"Francia vs Suecia", resultado:"4-1"}, {juego:"Suiza vs Argelia", resultado:"2-0"}, {juego:"Argentina vs Cabo Verde", resultado:"3-1"}, {juego:"C. Marfil vs Noruega", resultado:"0-2"}, {juego:"Colombia vs Ghana", resultado:"2-0"}],
+            "Jarimar (Hermano)": [{juego:"Sudáfrica vs Canadá", resultado:"1-2"}, {juego:"España vs Austria", resultado:"2-1"}, {juego:"Alemania vs Paraguay", resultado:"2-1"}, {juego:"Brasil vs Japón", resultado:"2-1"}, {juego:"Países Bajos vs Marruecos", resultado:"3-2"}, {juego:"México vs Ecuador", resultado:"2-1"}, {juego:"Portugal vs Croacia", resultado:"1-1"}, {juego:"Australia vs Egipto", resultado:"1-1"}, {juego:"Inglaterra vs RD Congo", resultado:"3-2"}, {juego:"Bélgica vs Senegal", resultado:"2-1"}, {juego:"EEUU vs Bosnia", resultado:"2-0"}, {juego:"Francia vs Suecia", resultado:"3-1"}, {juego:"Suiza vs Argelia", resultado:"1-1"}, {juego:"Argentina vs Cabo Verde", resultado:"2-1"}, {juego:"C. Marfil vs Noruega", resultado:"1-1"}, {juego:"Colombia vs Ghana", resultado:"1-1"}],
+            "Eliangela Carrillo": [{juego:"Sudáfrica vs Canadá", resultado:"0-1"}, {juego:"España vs Austria", resultado:"1-0"}, {juego:"Alemania vs Paraguay", resultado:"3-0"}, {juego:"Brasil vs Japón", resultado:"2-2"}, {juego:"Países Bajos vs Marruecos", resultado:"1-1"}, {juego:"México vs Ecuador", resultado:"2-0"}, {juego:"Portugal vs Croacia", resultado:"1-2"}, {juego:"Australia vs Egipto", resultado:"0-1"}, {juego:"Inglaterra vs RD Congo", resultado:"2-0"}, {juego:"Bélgica vs Senegal", resultado:"1-1"}, {juego:"EEUU vs Bosnia", resultado:"1-0"}, {juego:"Francia vs Suecia", resultado:"2-0"}, {juego:"Suiza vs Argelia", resultado:"2-1"}, {juego:"Argentina vs Cabo Verde", resultado:"2-0"}, {juego:"C. Marfil vs Noruega", resultado:"0-2"}, {juego:"Colombia vs Ghana", resultado:"2-1"}],
+            "Johana Echeverri": [{juego:"Sudáfrica vs Canadá", resultado:"2-1"}, {juego:"España vs Austria", resultado:"3-1"}, {juego:"Alemania vs Paraguay", resultado:"4-1"}, {juego:"Brasil vs Japón", resultado:"3-1"}, {juego:"Países Bajos vs Marruecos", resultado:"3-1"}, {juego:"México vs Ecuador", resultado:"2-1"}, {juego:"Portugal vs Croacia", resultado:"2-1"}, {juego:"Australia vs Egipto", resultado:"1-0"}, {juego:"Inglaterra vs RD Congo", resultado:"3-1"}, {juego:"Bélgica vs Senegal", resultado:"2-1"}, {juego:"EEUU vs Bosnia", resultado:"2-1"}, {juego:"Francia vs Suecia", resultado:"3-1"}, {juego:"Suiza vs Argelia", resultado:"1-0"}, {juego:"Argentina vs Cabo Verde", resultado:"3-1"}, {juego:"C. Marfil vs Noruega", resultado:"1-2"}, {juego:"Colombia vs Ghana", resultado:"2-0"}],
+            "Genesis": [{juego:"Sudáfrica vs Canadá", resultado:"5-5"}, {juego:"Alemania vs Paraguay", resultado:"3-1"}, {juego:"España vs Austria", resultado:"2-1"}, {juego:"Brasil vs Japón", resultado:"2-0"}, {juego:"Países Bajos vs Marruecos", resultado:"1-1"}, {juego:"Portugal vs Croacia", resultado:"3-0"}, {juego:"México vs Ecuador", resultado:"2-1"}, {juego:"Australia vs Egipto", resultado:"0-2"}, {juego:"Inglaterra vs RD Congo", resultado:"2-1"}, {juego:"EEUU vs Bosnia", resultado:"2-0"}, {juego:"Bélgica vs Senegal", resultado:"1-2"}, {juego:"Francia vs Suecia", resultado:"3-1"}, {juego:"Suiza vs Argelia", resultado:"2-0"}, {juego:"C. Marfil vs Noruega", resultado:"0-1"}, {juego:"Argentina vs Cabo Verde", resultado:"4-0"}, {juego:"Colombia vs Ghana", resultado:"1-1"}]
+        };
+
+        async function cargar() {
+    try {
+        // 1. Cargar PUNTOS desde el Excel
+        const res = await fetch(URL_SHEET);
+        const csv = await res.text();
+        const filas = csv.split("\n").slice(1);
+        
+        let participantes = filas.map(f => {
+            const cols = f.split(",");
+            return { nombre: cols[1]?.trim(), puntos: parseInt(cols[2]?.trim()) || 0 };
+        }).filter(p => p.nombre);
+        participantes.sort((a, b) => b.puntos - a.puntos);
+
+        // 2. Cargar PROXIMOS PARTIDOS desde el nuevo CSV
+        const resPartidos = await fetch(URL_PARTIDOS);
+        const csvPartidos = await resPartidos.text();
+        const lineasPartidos = csvPartidos.split("\n").slice(1);
+        
+        const contenedor = document.getElementById("contenedor-proximos");
+        contenedor.innerHTML = lineasPartidos.map(linea => {
+            const cols = linea.split(",");
+            return cols[0] ? `<div class="item-partido">⚽ ${cols[0]} - ${cols[1]}</div>` : "";
+        }).join("");
+
+        // 3. Pintar la tabla de participantes (usando DATA_FIJA por ahora)
+        const cuerpo = document.getElementById("tabla-cuerpo");
+        cuerpo.innerHTML = "";
+
+        participantes.forEach((p, i) => {
+            const clave = Object.keys(DATA_FIJA).find(k => k.toLowerCase() === p.nombre.toLowerCase());
+            const data = DATA_FIJA[clave] || [{juego: "Sin datos", resultado: "-"}];
+            const posClass = i === 0 ? 'pos-1' : i === 1 ? 'pos-2' : i === 2 ? 'pos-3' : 'pos-default';
+
+            cuerpo.innerHTML += `
+            <tr class="participante-fila" onclick="alternar('det-${i}')">
+                <td class="center ${posClass}">${i+1}</td>
+                <td style="font-weight:600;">${p.nombre}</td>
+                <td class="center puntos ${posClass}">${p.puntos}</td>
+            </tr>
+            <tr id="det-${i}" class="fila-desplegable"><td colspan="3">
+                <div class="contenedor-detalles">
+                    <div class="titulo-detalles">📋 PREDICCIONES:</div>
+                    <div class="grid-partidos">${data.map(d => `<div class="item-partido"><span>${d.juego}</span><span class="pronostico-valor">${d.resultado}</span></div>`).join('')}</div>
+                </div>
+            </td></tr>`;
+        });
+    } catch(e) { console.error("Error al cargar la tabla", e); }
+}
+        function alternar(id) {
+            document.querySelectorAll('.fila-desplegable').forEach(f => f.style.display = (f.id === id && f.style.display !== 'table-row') ? 'table-row' : 'none');
+        }
+        cargar();
+    </script>
+    <div class="tabla-contenedor">
+        <table id="tabla-resultados">
+            </table>
+</body>
+</html>
